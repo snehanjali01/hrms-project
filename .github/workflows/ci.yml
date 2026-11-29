@@ -31,6 +31,8 @@ jobs:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ci-only-password
       JWT_SECRET: ci-only-secret-key-with-more-than-32-characters
+      # Runs the demo data seeder against a real database during the application context test
+      APP_SEED_DEMO_DATA: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
