@@ -26,7 +26,7 @@ function DashboardHome({ user, onNavigate }) {
             api.get("/payroll"), // org-wide, no employeeId filter
           ]);
 
-          const today = new Date().toISOString().split("T")[0];
+          const today = new Date().toLocaleDateString("en-CA"); // local date as YYYY-MM-DD
           const presentCount = attendanceRes.data.filter(
             (a) => a.attendanceDate === today && a.status === "PRESENT"
           ).length;

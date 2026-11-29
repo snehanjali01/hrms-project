@@ -15,7 +15,7 @@ A small HR management system: employees, attendance, leave approval and monthly 
 
 Password for all demo users: `Demo@12345`
 
-> The backend runs on a free tier and sleeps when idle, so the first login can take a minute or more.
+> The backend runs on a free tier and sleeps when idle, so the first login can take 3–4 minutes.
 
 **Stack:** Java 24, Spring Boot 4, Spring Security, PostgreSQL, Liquibase · React 19, Vite · Docker, GitHub Actions, Render, Neon
 

@@ -12,7 +12,7 @@ function PresentToday() {
       setError("");
       try {
         const response = await api.get("/attendance");
-        const today = new Date().toISOString().split("T")[0];
+        const today = new Date().toLocaleDateString("en-CA"); // local date as YYYY-MM-DD
         setRecords(
           response.data.filter(
             (a) => a.attendanceDate === today && a.status === "PRESENT"

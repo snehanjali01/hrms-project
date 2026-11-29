@@ -144,7 +144,7 @@ function Attendance({ user }) {
                         background: statusBg(r.status),
                       }}
                     >
-                      {r.status}
+                      {r.status.replace("_", " ")}
                     </span>
                   </td>
                 </tr>
