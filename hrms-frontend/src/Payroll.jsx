@@ -11,8 +11,13 @@ function Payroll() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const [month, setMonth] = useState(new Date().getMonth() + 1);
-  const [year, setYear] = useState(new Date().getFullYear());
+  // Payroll can only be generated for a completed month, so start on last month
+  const [lastMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  });
+  const [month, setMonth] = useState(lastMonth.getMonth() + 1);
+  const [year, setYear] = useState(lastMonth.getFullYear());
   const [genError, setGenError] = useState("");
   const [genResult, setGenResult] = useState(null);
   const [generating, setGenerating] = useState(false);

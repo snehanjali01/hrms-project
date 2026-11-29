@@ -1,11 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import api from "./api";
+
+// Public demo accounts, created by the backend's demo data seeder (also listed in the README)
+const DEMO_USERS = ["admin", "hr", "manager", "employee"];
+const DEMO_PASSWORD = "Demo@12345";
 
 function Login({ onLoginSuccess }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);
+
+  // Show a notice if signing in takes a while, which usually means the server is waking up
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [loading]);
+
+  function fillDemoUser(name) {
+    setUsername(name);
+    setPassword(DEMO_PASSWORD);
+    setError("");
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -16,10 +37,10 @@ function Login({ onLoginSuccess }) {
       const response = await api.post("/auth/login", { username, password });
       onLoginSuccess(response.data);
     } catch (err) {
-      if (err.response && err.response.data && err.response.data.message) {
-        setError(err.response.data.message);
+      if (!err.response || err.response.status >= 500) {
+        setError("Could not reach the server. Please try again in a minute.");
       } else {
-        setError("Invalid username or password");
+        setError(err.response.data?.message || "Invalid username or password");
       }
     } finally {
       setLoading(false);
@@ -100,7 +121,31 @@ function Login({ onLoginSuccess }) {
           <button type="submit" disabled={loading} style={buttonStyle}>
             {loading ? "Signing in..." : "Sign In"}
           </button>
+
+          {slow && (
+            <p style={{ color: "#92400e", fontSize: "13px", marginTop: "10px" }}>
+              The free demo server is waking up. This can take 3–4 minutes.
+            </p>
+          )}
         </form>
+
+        <div style={{ marginTop: "20px", textAlign: "center" }}>
+          <p style={{ fontSize: "12px", color: "#555", marginBottom: "8px" }}>
+            Try a demo account
+          </p>
+          <div style={{ display: "flex", gap: "6px", justifyContent: "center" }}>
+            {DEMO_USERS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => fillDemoUser(name)}
+                style={demoButtonStyle}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -136,6 +181,17 @@ const buttonStyle = {
   color: "#f5f0e6",
   fontSize: "15px",
   fontWeight: "600",
+  cursor: "pointer",
+};
+
+const demoButtonStyle = {
+  padding: "6px 10px",
+  borderRadius: "999px",
+  border: "1px solid #0a1f44",
+  background: "transparent",
+  color: "#0a1f44",
+  fontSize: "12px",
+  fontFamily: "inherit",
   cursor: "pointer",
 };
 

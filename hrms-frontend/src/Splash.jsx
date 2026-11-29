@@ -4,7 +4,7 @@ function Splash({ onFinish }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       onFinish();
-    }, 5500); // shows for 5.5 seconds
+    }, 1200); // brief brand screen
 
     return () => clearTimeout(timer);
   }, [onFinish]);

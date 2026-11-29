@@ -242,7 +242,7 @@ function LeaveRequests({ user }) {
 
       {/* My own requests */}
       <h3 style={sectionHeaderStyle}>My Leave Requests</h3>
-      {renderTable(myRequests, true)}
+      {renderTable(myRequests, false)}
     </div>
   );
 }
