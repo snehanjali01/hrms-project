@@ -70,7 +70,7 @@ With the database running and `DB_PASSWORD` and `JWT_SECRET` set:
 cd hrms && ./mvnw verify
 ```
 
-43 tests cover JWT handling, security rules, ownership checks, payroll, services and demo data. GitHub Actions runs them, plus the frontend build, on every pull request and on every push to `main`.
+49 tests cover JWT handling, security rules, ownership checks, payroll, services and demo data. GitHub Actions runs them, plus the frontend build, on every pull request and on every push to `main`.
 
 ## Known gaps
 - Public holidays are treated as working days in payroll
