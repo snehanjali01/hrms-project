@@ -35,6 +35,8 @@ function Dashboard({ user, onLogout }) {
     if (activePage === "presentToday") return "Present Today";
     if (activePage === "pendingLeave") return "Pending Leave Requests";
     if (activePage === "payrollOverview") return "Payroll Overview";
+    if (activePage === "home") return "Dashboard";
+    if (activePage === "leave") return "Leave Requests";
     return activePage;
   }
 
