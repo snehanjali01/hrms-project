@@ -77,6 +77,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final DepartmentService departmentService;
     private final EmployeeService employeeService;
     private final DemoAttendanceFiller attendanceFiller;
+    private final DemoLeaveFiller leaveFiller;
 
     @Override
     @Transactional
@@ -86,6 +87,7 @@ public class DemoDataSeeder implements ApplicationRunner {
             seedCompany(today);
             log.info("Demo data seeded: users admin, hr, manager, employee (password {})", DEMO_PASSWORD);
         }
+        leaveFiller.fill(today);
         attendanceFiller.fill(today);
     }
 
@@ -125,13 +127,9 @@ public class DemoDataSeeder implements ApplicationRunner {
             staff.add(saved);
         }
 
-        // Upcoming leave, so every approver has something to act on. Staff index follows the STAFF list.
+        // Leave that has already been decided. Requests still waiting come from DemoLeaveFiller,
+        // which also tops them back up after a visitor approves or rejects them.
         LocalDate nextWeek = today.with(TemporalAdjusters.next(DayOfWeek.MONDAY));
-        seedLeave(employee, nextWeek.plusDays(7), 2, "Family function", LeaveStatus.PENDING, null);
-        seedLeave(staff.get(0), nextWeek, 1, "Medical appointment", LeaveStatus.PENDING, null);
-        seedLeave(staff.get(6), nextWeek.plusDays(1), 3, "Travel", LeaveStatus.PENDING, null);
-        seedLeave(staff.get(11), nextWeek.plusDays(3), 2, "Personal work", LeaveStatus.PENDING, null);
-        seedLeave(staff.get(14), nextWeek.plusDays(2), 1, "House shifting", LeaveStatus.PENDING, null);
         seedLeave(staff.get(2), nextWeek.plusDays(8), 3, "Vacation", LeaveStatus.APPROVED, manager);
         seedLeave(staff.get(8), nextWeek.plusDays(14), 2, "Wedding", LeaveStatus.APPROVED, admin);
         seedLeave(staff.get(4), nextWeek.plusDays(4), 1, "Personal work", LeaveStatus.REJECTED, manager);
