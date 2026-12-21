@@ -70,7 +70,7 @@ With the database running and `DB_PASSWORD` and `JWT_SECRET` set:
 cd hrms && ./mvnw verify
 ```
 
-49 tests cover JWT handling, security rules, ownership checks, payroll, services and demo data. GitHub Actions runs them, plus the frontend build, on every pull request and on every push to `main`.
+55 tests cover JWT handling, security rules, ownership checks, payroll, services and demo data. Six of them are integration tests: they start PostgreSQL 17 in a container with Testcontainers, run the Liquibase migrations and the demo seed, then log in and call the API over HTTP to check that each role sees only what it should. GitHub Actions runs everything, plus the frontend build, on every pull request and on every push to `main`.
 
 ## Known gaps
 - Public holidays are treated as working days in payroll
