@@ -8,6 +8,7 @@ import DashboardHome from "./DashboardHome";
 import PresentToday from "./PresentToday";
 import PendingLeaveRequests from "./PendingLeaveRequests";
 import PayrollOverview from "./PayrollOverview";
+import WakingUpNotice from "./WakingUpNotice";
 
 function Dashboard({ user, onLogout }) {
   const [activePage, setActivePage] = useState("home");
@@ -167,6 +168,7 @@ function Dashboard({ user, onLogout }) {
       </div>
 
       <div style={{ flex: 1, padding: "40px 48px", overflowY: "auto" }}>
+        <WakingUpNotice />
         <h1
           style={{
             textTransform: "capitalize",

@@ -5,10 +5,7 @@ import api from "./api";
 const DEMO_USERS = ["admin", "hr", "manager", "employee"];
 const DEMO_PASSWORD = "Demo@12345";
 
-// The free server sleeps when idle, so keep retrying for about three minutes while it starts
-const WAKE_UP_RETRIES = 9;
-const WAKE_UP_RETRY_MS = 20000;
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Retrying a sleeping server is handled once, for every screen, in api.js
 
 function Login({ onLoginSuccess }) {
   const [username, setUsername] = useState("");
@@ -39,25 +36,15 @@ function Login({ onLoginSuccess }) {
     setLoading(true);
 
     try {
-      for (let attempt = 0; ; attempt++) {
-        try {
-          const response = await api.post("/auth/login", { username, password });
-          onLoginSuccess(response.data);
-          return;
-        } catch (err) {
-          // A sleeping free server answers 502/503 or nothing at all until it has started
-          const serverAsleep = !err.response || err.response.status >= 500;
-          if (!serverAsleep) {
-            setError(err.response.data?.message || "Invalid username or password");
-            return;
-          }
-          if (attempt >= WAKE_UP_RETRIES) {
-            setError("Could not reach the server. Please try again in a minute.");
-            return;
-          }
-          await wait(WAKE_UP_RETRY_MS);
-        }
-      }
+      const response = await api.post("/auth/login", { username, password });
+      onLoginSuccess(response.data);
+    } catch (err) {
+      // api.js has already waited out a sleeping server, so anything left is a real answer
+      setError(
+        err.response
+          ? err.response.data?.message || "Invalid username or password"
+          : "Could not reach the server. Please try again in a minute."
+      );
     } finally {
       setLoading(false);
     }
