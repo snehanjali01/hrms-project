@@ -30,15 +30,15 @@ function DashboardHome({ user, onNavigate }) {
         setDepartments(countByDepartment(employeesRes.data.content));
 
         if (isHrOrAdmin) {
+          const todayKey = new Date().toLocaleDateString("en-CA"); // local date as YYYY-MM-DD
           const [attendanceRes, payrollRes] = await Promise.all([
-            api.get("/attendance"),
+            // Ask for today only; the whole table is not needed to count who is in
+            api.get("/attendance", { params: { date: todayKey } }),
             api.get("/payroll"), // org-wide, no employeeId filter
           ]);
 
-          const todayKey = new Date().toLocaleDateString("en-CA"); // local date as YYYY-MM-DD
           setPresentToday(
-            attendanceRes.data.filter((a) => a.attendanceDate === todayKey && a.status === "PRESENT")
-              .length
+            attendanceRes.data.filter((a) => a.status === "PRESENT").length
           );
 
           const generated = payrollRes.data.filter(
