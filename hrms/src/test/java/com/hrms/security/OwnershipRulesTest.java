@@ -15,8 +15,12 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDate;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -79,9 +83,9 @@ class OwnershipRulesTest {
                         .header("Authorization", bearer("EMPLOYEE")))
                 .andExpect(status().isOk());
 
-        verify(attendanceService).getAttendanceByEmployee(MY_EMPLOYEE_ID);
-        verify(attendanceService, never()).getAttendanceByEmployee(99L);
-        verify(attendanceService, never()).getAllAttendance();
+        verify(attendanceService).getAttendanceByEmployee(eq(MY_EMPLOYEE_ID), isNull());
+        verify(attendanceService, never()).getAttendanceByEmployee(eq(99L), any());
+        verify(attendanceService, never()).getAllAttendance(any());
     }
 
     @Test
@@ -90,6 +94,15 @@ class OwnershipRulesTest {
                         .header("Authorization", bearer("HR")))
                 .andExpect(status().isOk());
 
-        verify(attendanceService).getAttendanceByEmployee(99L);
+        verify(attendanceService).getAttendanceByEmployee(eq(99L), isNull());
+    }
+
+    @Test
+    void attendance_shouldPassTheRequestedDateThrough_whenOneIsGiven() throws Exception {
+        mockMvc.perform(get("/api/attendance").param("date", "2026-12-23")
+                        .header("Authorization", bearer("HR")))
+                .andExpect(status().isOk());
+
+        verify(attendanceService).getAllAttendance(LocalDate.of(2026, 12, 23));
     }
 }

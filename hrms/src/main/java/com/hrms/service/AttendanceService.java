@@ -63,10 +63,33 @@ public class AttendanceService {
     }
 
     public List<Attendance> getAttendanceByEmployee(Long employeeId) {
-        return attendanceRepository.findByEmployeeId(employeeId);
+        return getAttendanceByEmployee(employeeId, null);
+    }
+
+    /**
+     * One employee's attendance, narrowed to a single day when a date is given.
+     */
+    public List<Attendance> getAttendanceByEmployee(Long employeeId, LocalDate date) {
+        if (date == null) {
+            return attendanceRepository.findByEmployeeId(employeeId);
+        }
+        return attendanceRepository.findByEmployeeIdAndAttendanceDate(employeeId, date)
+                .map(List::of)
+                .orElseGet(List::of);
     }
 
     public List<Attendance> getAllAttendance() {
-        return attendanceRepository.findAll();
+        return getAllAttendance(null);
+    }
+
+    /**
+     * Attendance for everyone. A date keeps the query to that one day, so callers that only
+     * need today (the dashboard count) do not pull the whole table across the wire.
+     */
+    public List<Attendance> getAllAttendance(LocalDate date) {
+        if (date == null) {
+            return attendanceRepository.findAll();
+        }
+        return attendanceRepository.findByAttendanceDate(date);
     }
 }
