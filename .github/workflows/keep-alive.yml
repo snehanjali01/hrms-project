@@ -1,0 +1,39 @@
+name: Keep demo awake
+
+# The demo runs on a free Render instance, which shuts down after 15 minutes without traffic.
+# A visitor arriving cold then waits about a minute for it to start.
+#
+# One run per hour keeps it awake by pinging for the rest of that hour, rather than scheduling
+# a separate run every few minutes. That is roughly 17 runs a day instead of 200, so the
+# Actions history stays readable and the CI runs for pull requests are still easy to find.
+
+on:
+  schedule:
+    # Hourly from 01:00 to 17:00 UTC, which is 06:30 to 23:20 in Asia/Kolkata.
+    # Outside that window the server is left to sleep, to stay inside Render's free hours.
+    - cron: "0 1-17 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-demo-awake
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Ping the health endpoint every five minutes
+        env:
+          HEALTH_URL: https://hrms-api-dnrn.onrender.com/api/health
+          PINGS: "11"
+        run: |
+          for attempt in $(seq 1 "$PINGS"); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 120 "$HEALTH_URL" || echo "000")
+            echo "$(date -u +%H:%M:%S) UTC  ping $attempt/$PINGS -> $code"
+            if [ "$attempt" -lt "$PINGS" ]; then
+              sleep 300
+            fi
+          done
