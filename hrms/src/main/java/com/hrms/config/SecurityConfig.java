@@ -35,7 +35,7 @@ public class SecurityConfig {
                 // Without this, an unauthenticated request gets 403 instead of 401
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/error").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/health", "/error").permitAll()
                         .requestMatchers("/api/payroll/**").hasAnyRole("ADMIN", "HR")
                         .requestMatchers(HttpMethod.POST, "/api/employees", "/api/companies", "/api/departments")
                                 .hasAnyRole("ADMIN", "HR")
