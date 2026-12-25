@@ -1,8 +1,15 @@
 import axios from "axios";
 import { clearAuth, getToken } from "./auth";
 
+// A starting server accepts the connection and then holds it open without answering. Without a
+// timeout the browser waits indefinitely, the response interceptor below never runs, and the
+// screen sits on "Loading..." saying nothing. Giving up after 15s turns that silence into an
+// error the interceptor can retry and report.
+const REQUEST_TIMEOUT_MS = 15000;
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:8080/api",
+  timeout: REQUEST_TIMEOUT_MS,
 });
 
 // The demo runs on a free server that is shut down after 15 minutes without traffic, so the
@@ -14,8 +21,9 @@ export const WAKE_UP_EVENT = "hrms:waking-up";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// A server that is still starting answers 502/503 through the proxy, or does not answer at all.
-// A 4xx is a real answer and must be shown to the user instead of being retried.
+// A server that is still starting answers 502/503 through the proxy, times out our own clock
+// while it boots, or does not answer at all. A 4xx is a real answer and must be shown to the
+// user instead of being retried.
 function looksLikeTheServerIsStarting(error) {
   return !error.response || error.response.status >= 500;
 }
